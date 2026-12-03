@@ -1,0 +1,87 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8x]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+% \usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage[brazil]{babel}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[numbers]{natbib}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\newcommand{\figpendente}[1]{\fbox{\parbox[c][3.2cm][c]{0.95\columnwidth}{\centering\small #1}}}
+
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-}
+\usepackage{breakurl}
+
+\hyphenation{op-tical net-works semi-conduc-tor}
+\onecolumn
+
+\begin{document}
+
+\title{Conversor Analógico-Digital de 8 Bits por Rampa Simples}
+
+\author{
+\IEEEauthorblockN{
+Júlia Carneiro Gonçalves de Souza
+\hspace{1.5cm}
+Pedro Lucas Fernandes de Souza
+\hspace{1.5cm}
+Pierre Machado Mendes Novaes
+}
+\IEEEauthorblockA{
+Universidade Estadual de Feira de Santana
+}
+}
+
+\maketitle
+
+\thispagestyle{plain}
+\pagestyle{plain}
+
+\begin{abstract}
+\input{contents/1_resumo.tex}
+\end{abstract}
+
+\renewcommand\IEEEkeywordsname{Palavras-chave}
+\begin{IEEEkeywords}
+\input{contents/2_palavras_chave.tex}
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+\section{Introdução}
+\input{contents/3_introducao.tex}
+
+\section{Fundamentação Teórica}
+\input{contents/4_fundamentacao.tex}
+
+\section{Metodologia}\label{sec:metodologia}
+\input{contents/5_metodologia.tex}
+
+\section{Resultados e Discussões}
+\input{contents/6_resultados.tex}
+
+\section{Conclusão}
+\input{contents/7_conclusao.tex}
+
+\appendices
+\section{Arquivo de simulação}
+O circuito completo, no formato texto do Falstad CircuitJS, é entregue na pasta do projeto (\texttt{ADC-RAMPA-SIMPLES.txt}). Para abri-lo, utiliza-se \textit{File $\rightarrow$ Import From Text}. O sinal de teste é alterado editando-se a fonte de entrada (campo \textit{Waveform}: \textit{Sine} ou \textit{Triangle}).
+
+\ifCLASSOPTIONcaptionsoff
+  \newpage
+\fi
+
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEabrv.bib,contents/referencias.bib}
+
+\end{document}

@@ -1,0 +1,60 @@
+\subsection{Conversão analógico-digital}
+
+Um ADC de $N$ bits divide a faixa de entrada, de 0 a $V_{ref}$, em $2^N$ intervalos de mesma largura. Essa largura é a menor variação de tensão que o conversor distingue, denominada LSB (\textit{least significant bit}) e igual a $V_{ref}/2^N$. A cada tensão de entrada $V_{in}$ o conversor associa o código $D$ do intervalo em que ela se encontra. Quando as transições entre códigos ocorrem em múltiplos inteiros do LSB, o código ideal é obtido por truncamento,
+\begin{equation}
+D = \left\lfloor \frac{V_{in}}{\mathrm{LSB}} \right\rfloor = \left\lfloor \frac{2^N\, V_{in}}{V_{ref}} \right\rfloor, \quad 0 \le V_{in} < V_{ref},
+\label{eq:fund_codigo}
+\end{equation}
+e a função de transferência do conversor assume a forma de uma escada, cujos degraus têm altura e largura de 1 LSB \cite{horowitz}.
+
+Como infinitos valores de entrada são representados por um mesmo código, toda conversão introduz um erro de quantização. Se o código $D$ for interpretado como a tensão $D \cdot \mathrm{LSB}$, esse erro fica entre 0 e 1 LSB. Se cada código representar o centro do seu intervalo, o erro fica limitado a $\pm\frac{1}{2}$ LSB, que é o mínimo possível para um conversor ideal. Para uma senoide de fundo de escala, o erro de quantização se comporta como um ruído de valor eficaz $\mathrm{LSB}/\sqrt{12}$, e a relação sinal-ruído máxima de um conversor ideal de $N$ bits é
+\begin{equation}
+\mathrm{SNR}_{ideal} = 6{,}02\,N + 1{,}76 \ \mathrm{dB},
+\label{eq:fund_snr}
+\end{equation}
+o que corresponde a 49,92~dB para $N = 8$ \cite{mt003}.
+
+Além de discretizar a amplitude, o ADC discretiza o tempo, pois cada conversão fornece o valor do sinal em um único instante. Pelo teorema de Nyquist, a taxa de amostragem deve ser maior que o dobro da maior frequência presente no sinal. Caso contrário, componentes acima de metade da taxa de amostragem aparecem no sinal digitalizado como frequências falsas, fenômeno conhecido como \textit{aliasing} \cite{horowitz}.
+
+\subsection{Conversor de rampa simples}
+
+No conversor de rampa simples, uma fonte de corrente constante $I$ carrega um capacitor $C$, inicialmente descarregado, e produz uma tensão que cresce linearmente com o tempo. No início da conversão, um contador passa a registrar os pulsos de um relógio de frequência $f_{clk}$. Quando a rampa iguala a tensão de entrada, um comparador muda de estado e interrompe a contagem, de modo que o número de pulsos acumulados é proporcional a $V_{in}$ e constitui a saída digital. Ao fim de cada ciclo, o capacitor é descarregado e o contador é zerado para a conversão seguinte. A Figura~13.41 de \cite{horowitz} apresenta essa arquitetura com fonte de corrente, comparador, \textit{flip-flop} D, porta E e contador, e ela serve de base para o circuito simulado neste trabalho.
+
+Como a tensão no capacitor cresce à taxa constante $I/C$, a rampa alcança a entrada após o intervalo
+\begin{equation}
+t_c = \frac{C\, V_{in}}{I},
+\label{eq:fund_tc}
+\end{equation}
+durante o qual o contador acumula
+\begin{equation}
+D = \left\lfloor f_{clk}\, t_c \right\rfloor = \left\lfloor \frac{f_{clk}\, C}{I}\, V_{in} \right\rfloor
+\label{eq:fund_contagem}
+\end{equation}
+pulsos. Comparando (\ref{eq:fund_contagem}) com (\ref{eq:fund_codigo}), o conversor reproduz o código ideal quando $f_{clk}\, C / I = 2^N / V_{ref}$, ou seja, quando o contador completa os $2^N$ pulsos exatamente no intervalo em que a rampa percorre toda a faixa de entrada. Essa condição define a frequência do relógio adotada no projeto.
+
+A expressão (\ref{eq:fund_contagem}) também mostra as limitações do método. A inclinação da função de transferência depende do produto $f_{clk}\, C / I$, e qualquer desvio no valor do capacitor, na corrente da fonte ou na frequência do relógio se traduz em erro de ganho. O \textit{offset} e o atraso de propagação do comparador deslocam todas as transições na mesma quantidade e produzem erro de \textit{offset}. Quando o início da rampa não é sincronizado com o relógio, a contagem pode variar em uma unidade para a mesma entrada. O conversor de rampa dupla foi desenvolvido para contornar essas dependências, pois integra o sinal e a referência com o mesmo capacitor e o mesmo relógio. Por outro lado, como a contagem avança de um em um, o conversor de rampa simples é naturalmente monotônico, não perde códigos e apresenta boa uniformidade na largura dos níveis adjacentes, motivo pelo qual ainda é usado em aplicações como a análise de altura de pulsos \cite{horowitz}.
+
+O tempo de conversão é proporcional à tensão de entrada e atinge o valor máximo $2^N/f_{clk} = C\,V_{ref}/I$ para uma entrada de fundo de escala, ao qual se soma o tempo de descarga do capacitor. A descarga é feita por uma chave analógica em paralelo com o capacitor, cuja resistência de condução determina a rapidez com que a rampa retorna a zero. Na ausência de um circuito de amostragem e retenção (\textit{sample and hold}), a entrada continua variando durante a subida da rampa, e o código obtido corresponde ao valor do sinal no instante em que a rampa o cruza. Por isso, os instantes de amostragem deixam de ser igualmente espaçados, e o intervalo entre eles é menor para tensões baixas e maior para tensões próximas do fundo de escala \cite{kester}.
+
+\subsection{Especificações de ADCs}
+
+As especificações de um ADC se dividem em estáticas, que descrevem a função de transferência para entradas constantes, e dinâmicas, que descrevem o comportamento com sinais variáveis no tempo \cite{ieee1241}. As principais especificações estáticas são os erros de \textit{offset}, de ganho, de não linearidade diferencial (DNL) e de não linearidade integral (INL), ilustrados na Figura~13.1 de \cite{horowitz} e expressos em LSB.
+
+O erro de \textit{offset} é o deslocamento da primeira transição em relação à sua posição ideal. O erro de ganho, também chamado de erro de escala, é a diferença entre a inclinação real e a ideal da função de transferência, avaliada na última transição depois de descontado o \textit{offset}. A DNL mede o quanto a largura $W_k$ de cada código se afasta de 1 LSB,
+\begin{equation}
+\mathrm{DNL}_k = \frac{W_k - \mathrm{LSB}}{\mathrm{LSB}},
+\label{eq:fund_dnl}
+\end{equation}
+e um valor de $-1$ indica um código ausente. A INL mede o desvio de cada transição $T_k$ em relação à reta ideal,
+\begin{equation}
+\mathrm{INL}_k = \frac{T_k - k \cdot \mathrm{LSB}}{\mathrm{LSB}},
+\label{eq:fund_inl}
+\end{equation}
+e, descontado o \textit{offset}, equivale à soma das DNL dos códigos anteriores. A reta de referência pode ser a que une os extremos da função de transferência ou a de melhor ajuste, e a escolha deve ser informada junto com o resultado \cite{ieee1241}.
+
+As especificações dinâmicas incluem o tempo de conversão, a taxa de amostragem, a relação sinal-ruído (SNR), a relação sinal-ruído e distorção (SINAD) e o número efetivo de bits (ENOB). Este último expressa a SINAD medida como a resolução de um conversor ideal que teria o mesmo desempenho,
+\begin{equation}
+\mathrm{ENOB} = \frac{\mathrm{SINAD} - 1{,}76}{6{,}02},
+\label{eq:fund_enob}
+\end{equation}
+e permite comparar o conversor projetado com o limite dado por (\ref{eq:fund_snr}) \cite{mt003}.

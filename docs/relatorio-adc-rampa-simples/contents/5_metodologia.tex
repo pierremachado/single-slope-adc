@@ -1,0 +1,97 @@
+\subsection{Especificações de projeto}
+
+O conversor foi projetado com resolução de $N = 8$ bits e tensão de referência $V_{ref} = 5 \ V$, que define a faixa de entrada de 0 a 5 V. Essa faixa é dividida em $2^8 = 256$ níveis, e a menor variação de tensão que o conversor distingue, denominada de LSB (\textit{least significant bit}), é
+\begin{equation}
+    LSB = \frac{V_{ref}}{2^N} = \frac{5}{256} = 19{,}53 \ mV
+\end{equation}
+
+\subsection{Gerador de Rampa e Tempo de Conversão}
+
+Neste tipo de conversor, a rampa é gerada internamente através de uma fonte de corrente e um capacitor\footnote{Há layouts que utilizam integradores com amplificadores operacionais para gerar a rampa. Por questões de simplificação, optou-se por usar topologia com fonte de corrente e capacitor}, esta rampa cresce linearmente devido a constância da corrente. Para avaliar, considera-se a equação característica do capacitor e a corrente constante $I_0$
+
+\begin{equation}
+    I_0 = C \cdot \frac{dv(t)}{dt}
+\end{equation}
+
+A partir disso, é possível calcular a Equação Diferencial Ordinária de 1º ordem acima, obtendo, portanto:
+
+\begin{equation}
+    v(t) = \frac{I_0}{C} \cdot t + V_0
+\end{equation}
+
+Nota-se, portanto, que a tensão sobre o capacitor apresenta comportamento linear ao longo do tempo. Com avaliação, é possível calcular a inclinação da rampa e o tempo máximo de conversão. Para este projeto, a fim de considerar uma rampa de inclinação o suficiente para não ser rápida ou lenta demais, considerou-se uma fonte de corrente de $500 \ \mu A$ e um capacitor de $47 \ nF$. A escolha desses parâmetros foi obtida a partir de avaliações com outros valores, e este atendeu melhor as necessidades do projeto. Dessa maneira, é possível calcular a inclinação da rampa, que corresponde à derivada da tensão do capacitor.
+
+\begin{equation}
+    \frac{dv(t)}{dt} = \frac{500 \cdot 10^{-6}}{47 \cdot 10^{-9}} \approx 10{,}64 \ \frac{V}{ms}
+\end{equation}
+
+Dessa maneira, é possível obter, através da equação 3, o tempo máximo $T_{max}$ de conversão considerando a tensão de referência de 5 V, que é a máxima que o capacitor consegue armazenar.
+
+\begin{equation}
+    T_{max} = \frac{CV_{ref}}{I_0} = 470 \ \mu s
+\end{equation}
+
+\subsection{Frequência do relógio}
+
+A conversão consiste em contar pulsos de relógio enquanto a rampa ainda não alcançou a tensão de entrada. Para isso, o contador opera sob um clock de determinada frequência. Para determinar essa frequência, considera-se a quantidade de níveis de quantização do conversor e o tempo máximo necessário para que a rampa percorra toda a faixa de tensão de entrada. Dessa forma, para um conversor de \(n\) bits, a frequência do clock é determinada por:
+
+\begin{equation}
+    f_{clk}=\frac{256}{470 \ \mu s} \approx 544{,}68 \ kHz
+\end{equation}
+
+Essa relação garante que o contador percorra os 256 níveis de quantização durante o intervalo máximo de conversão, permitindo associar cada incremento da contagem a um nível de tensão.
+
+\subsection{Taxa de amostragem}
+
+A taxa de amostragem está diretamente relacionada ao tempo necessário para realizar cada conversão. Esse tempo compreende a contagem dos pulsos de clock, o reset do capacitor e, quando aplicável, o período de aquisição do sinal pelo circuito \textit{Sample and Hold}, o que não é o caso neste projeto. Considera-se o tempo máximo de conversão calculado, é possível obter a taxa de amostragem.
+
+\begin{equation}
+    f_s = \frac{1}{470 \ \mu s} \approx 2{,}13 \cdot 10^3 \ \frac{amostras}{s}
+\end{equation}
+
+Pelo teorema de Nyquist-Shannon, a frequência de amostragem deve ser superior ao dobro da maior frequência presente no sinal, portanto:
+
+\begin{equation}
+    f_{max} < \frac{2{,}13 \cdot 10^3}{2} < 1{,}065 \ kHz
+\end{equation}
+
+Esse é o limite teórico, sendo recomendável utilizar uma margem de segurança. Esse resultado, portanto, demonstra que com este projeto é possível fazer aquisição de sinais com frequência máxima menor que o calculado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.25\textwidth]{images/1.png}
+    \caption{Geração de rampa. Fonte: Elaboração própria.}
+    \label{fig1}
+\end{figure}
+
+Observa-se na Figura \ref{fig1}, o circuito que se gera a rampa. Há também o amplificador operacional na configuração de comparador e o sinal a ser convertido.
+
+\subsection{Comparador, Flip-Flop D e Lógica Combinacional}
+
+A rampa gerada precisa ser comparada com a tensão do sinal a ser convertido, para isso, utiliza-se um amplificador operacional em modo de comparação e alimentação simples de 5 V.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/2.png}
+    \caption{Controle de inicio e fim da conversão. Fonte: Elaboração própria.}
+    \label{fig2}
+\end{figure}
+
+As entradas não-inversora ($v_p$) e inversora ($v_n$) têm, respectivamente, a rampa e o sinal a ser convertido como entrada. Para avaliar, utiliza-se equação básica do amplificador. Considerando o ganho em malha aberta com um valor muito grande, qualquer pequena diferença de potencial entre as entradas levará a saída à saturação de 5 V, positivamente, ou 0 V.
+
+\begin{equation}
+    v_{out} = A \cdot (v_p - v_n)
+\end{equation}
+
+Avaliando a Equação 16, nota-se que, enquanto $v_p$, isto é, a tensão da rampa, for menor que a tensão do sinal de entrada, $v_{out}$ satura para zero; em caso contrário, satura para 5 V. Este sinal é utilizado para parar a contagem e iniciar uma nova, realizando o controle de \textit{set} e \textit{reset} do flip-flop.
+
+Nota-se, pela Figura \ref{fig2}, que a saída do comparador, caso em 5 V, aciona um transistor de efeito de campo que aciona o \textit{set} do flip-flop D e inicia uma nova contagem ao mudar o estado do flip-flop. A saída $Q$, portanto, é combinada logicamente com o \textit{clock} anteriormente calculado, através da porta lógica \textit{and}, para realizar a contagem. O flip-flop tem como saída também $\bar{Q}$, que controla o \textit{reset} do contador para iniciar uma nova contagem; curto-circuita o capacitor para gerar uma nova rampa e, combinada logicamente com um inversor, ativa o \textit{loaded} do \textit{latch} para registrar o dado captado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/3.png}
+    \caption{Contador, Latch e Display Decimal. Fonte: Elaboração própria.}
+    \label{fig3}
+\end{figure}
+
+O flip-flop tem como saída também $\bar{Q}$, que controla o \textit{reset} do contador para iniciar uma nova contagem; curto-circuita o capacitor para gerar uma nova rampa e, combinada logicamente com um inversor, ativa o \textit{loaded} do \textit{latch} para registrar o dado captado. A figura \ref{fig3} demonstra esse controle.

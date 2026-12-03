@@ -1,0 +1,34 @@
+# LTspice simulation outputs (large binary files > 100 MB)
+sim/*.raw
+sim/*.log
+sim/*.fft
+sim/*.op.raw
+*.raw
+
+# Python
+**/__pycache__/
+*.py[cod]
+.venv/
+
+# Octave / MATLAB
+octave-workspace
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+docs/**/*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db

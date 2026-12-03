@@ -1,0 +1,254 @@
+* ADC-display
+.model S_analog SW (VT=2.5 VH=0 RON=1 ROFF=10g)
+.model M_default_digital NMOS (LEVEL=1 VTO=1.5 KP=0.02 IS=0)
+
+* D flip-flop, 5V logic, set and reset
+.subckt CD4013B d q qb clk r s params: ic_st=0 ic_q=0 ic_qb=0
+Bl_s l_s 0 V=0.5*(1+tanh(8*(V(s)-(2.5))))
+Bl_r l_r 0 V=0.5*(1+tanh(8*(V(r)-(2.5))))
+Bl_d l_d 0 V=0.5*(1+tanh(8*(V(d)-(2.5))))
+Bl_clk l_clk 0 V=0.5*(1+tanh(8*(V(clk)-(2.5))))
+Bst_m st_m_raw 0 V=0.5*(1+tanh(40*((V(l_s)+(1-V(l_s))*(1-V(l_r))*(V(l_clk)*V(st_m)+(1-V(l_clk))*V(l_d)))-(.5))))
+Rst_m st_m_raw st_m 1k
+Cst_m st_m 0 50p IC={ic_st}
+Bst st_raw 0 V=0.5*(1+tanh(40*((V(l_s)+(1-V(l_s))*(1-V(l_r))*(V(l_clk)*V(st_m)+(1-V(l_clk))*V(st)))-(.5))))
+Rst st_raw st 1k
+Cst st 0 50p IC={ic_st}
+Braw_q raw_q 0 V=5*V(st)
+Rlag_q raw_q lag_q 1k
+Clag_q lag_q 0 50p IC={ic_q}
+Bout_q q 0 V=V(lag_q)
+Braw_qb raw_qb 0 V=5*(V(l_r)+(1-V(l_s))*(1-V(l_r))*(1-V(st)))
+Rlag_qb raw_qb lag_qb 1k
+Clag_qb lag_qb 0 50p IC={ic_qb}
+Bout_qb qb 0 V=V(lag_qb)
+.ends CD4013B
+
+* 8-bit counter, 5V logic, rising edge, reset active high
+.subckt COUNTER8 clk r q7 q6 q5 q4 q3 q2 q1 q0 params: ic_st0=0 ic_st1=0 ic_st2=0 ic_st3=0 ic_st4=0 ic_st5=0 ic_st6=0 ic_st7=0 ic_q0=0 ic_q1=0 ic_q2=0 ic_q3=0 ic_q4=0 ic_q5=0 ic_q6=0 ic_q7=0
+Bl_r l_r 0 V=0.5*(1+tanh(8*(V(r)-(2.5))))
+Bl_clk l_clk 0 V=0.5*(1+tanh(8*(V(clk)-(2.5))))
+Bst0_m st0_m_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st0_m)+(1-V(l_clk))*(V(st0)+1-2*V(st0)*1)))-(.5))))
+Rst0_m st0_m_raw st0_m 1k
+Cst0_m st0_m 0 50p IC={ic_st0}
+Bst0 st0_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st0_m)+(1-V(l_clk))*V(st0)))-(.5))))
+Rst0 st0_raw st0 1k
+Cst0 st0 0 50p IC={ic_st0}
+Bst1_m st1_m_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st1_m)+(1-V(l_clk))*(V(st1)+V(st0)-2*V(st1)*V(st0))))-(.5))))
+Rst1_m st1_m_raw st1_m 1k
+Cst1_m st1_m 0 50p IC={ic_st1}
+Bst1 st1_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st1_m)+(1-V(l_clk))*V(st1)))-(.5))))
+Rst1 st1_raw st1 1k
+Cst1 st1 0 50p IC={ic_st1}
+Bst2_m st2_m_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st2_m)+(1-V(l_clk))*(V(st2)+V(st0)*V(st1)-2*V(st2)*V(st0)*V(st1))))-(.5))))
+Rst2_m st2_m_raw st2_m 1k
+Cst2_m st2_m 0 50p IC={ic_st2}
+Bst2 st2_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st2_m)+(1-V(l_clk))*V(st2)))-(.5))))
+Rst2 st2_raw st2 1k
+Cst2 st2 0 50p IC={ic_st2}
+Bst3_m st3_m_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st3_m)+(1-V(l_clk))*(V(st3)+V(st0)*V(st1)*V(st2)-2*V(st3)*V(st0)*V(st1)*V(st2))))-(.5))))
+Rst3_m st3_m_raw st3_m 1k
+Cst3_m st3_m 0 50p IC={ic_st3}
+Bst3 st3_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st3_m)+(1-V(l_clk))*V(st3)))-(.5))))
+Rst3 st3_raw st3 1k
+Cst3 st3 0 50p IC={ic_st3}
+Bst4_m st4_m_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st4_m)+(1-V(l_clk))*(V(st4)+V(st0)*V(st1)*V(st2)*V(st3)-2*V(st4)*V(st0)*V(st1)*V(st2)*V(st3))))-(.5))))
+Rst4_m st4_m_raw st4_m 1k
+Cst4_m st4_m 0 50p IC={ic_st4}
+Bst4 st4_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st4_m)+(1-V(l_clk))*V(st4)))-(.5))))
+Rst4 st4_raw st4 1k
+Cst4 st4 0 50p IC={ic_st4}
+Bst5_m st5_m_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st5_m)+(1-V(l_clk))*(V(st5)+V(st0)*V(st1)*V(st2)*V(st3)*V(st4)-2*V(st5)*V(st0)*V(st1)*V(st2)*V(st3)*V(st4))))-(.5))))
+Rst5_m st5_m_raw st5_m 1k
+Cst5_m st5_m 0 50p IC={ic_st5}
+Bst5 st5_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st5_m)+(1-V(l_clk))*V(st5)))-(.5))))
+Rst5 st5_raw st5 1k
+Cst5 st5 0 50p IC={ic_st5}
+Bst6_m st6_m_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st6_m)+(1-V(l_clk))*(V(st6)+V(st0)*V(st1)*V(st2)*V(st3)*V(st4)*V(st5)-2*V(st6)*V(st0)*V(st1)*V(st2)*V(st3)*V(st4)*V(st5))))-(.5))))
+Rst6_m st6_m_raw st6_m 1k
+Cst6_m st6_m 0 50p IC={ic_st6}
+Bst6 st6_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st6_m)+(1-V(l_clk))*V(st6)))-(.5))))
+Rst6 st6_raw st6 1k
+Cst6 st6 0 50p IC={ic_st6}
+Bst7_m st7_m_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st7_m)+(1-V(l_clk))*(V(st7)+V(st0)*V(st1)*V(st2)*V(st3)*V(st4)*V(st5)*V(st6)-2*V(st7)*V(st0)*V(st1)*V(st2)*V(st3)*V(st4)*V(st5)*V(st6))))-(.5))))
+Rst7_m st7_m_raw st7_m 1k
+Cst7_m st7_m 0 50p IC={ic_st7}
+Bst7 st7_raw 0 V=0.5*(1+tanh(40*(((1-V(l_r))*(V(l_clk)*V(st7_m)+(1-V(l_clk))*V(st7)))-(.5))))
+Rst7 st7_raw st7 1k
+Cst7 st7 0 50p IC={ic_st7}
+Braw_q0 raw_q0 0 V=5*V(st0)
+Rlag_q0 raw_q0 lag_q0 1k
+Clag_q0 lag_q0 0 50p IC={ic_q0}
+Bout_q0 q0 0 V=V(lag_q0)
+Braw_q1 raw_q1 0 V=5*V(st1)
+Rlag_q1 raw_q1 lag_q1 1k
+Clag_q1 lag_q1 0 50p IC={ic_q1}
+Bout_q1 q1 0 V=V(lag_q1)
+Braw_q2 raw_q2 0 V=5*V(st2)
+Rlag_q2 raw_q2 lag_q2 1k
+Clag_q2 lag_q2 0 50p IC={ic_q2}
+Bout_q2 q2 0 V=V(lag_q2)
+Braw_q3 raw_q3 0 V=5*V(st3)
+Rlag_q3 raw_q3 lag_q3 1k
+Clag_q3 lag_q3 0 50p IC={ic_q3}
+Bout_q3 q3 0 V=V(lag_q3)
+Braw_q4 raw_q4 0 V=5*V(st4)
+Rlag_q4 raw_q4 lag_q4 1k
+Clag_q4 lag_q4 0 50p IC={ic_q4}
+Bout_q4 q4 0 V=V(lag_q4)
+Braw_q5 raw_q5 0 V=5*V(st5)
+Rlag_q5 raw_q5 lag_q5 1k
+Clag_q5 lag_q5 0 50p IC={ic_q5}
+Bout_q5 q5 0 V=V(lag_q5)
+Braw_q6 raw_q6 0 V=5*V(st6)
+Rlag_q6 raw_q6 lag_q6 1k
+Clag_q6 lag_q6 0 50p IC={ic_q6}
+Bout_q6 q6 0 V=V(lag_q6)
+Braw_q7 raw_q7 0 V=5*V(st7)
+Rlag_q7 raw_q7 lag_q7 1k
+Clag_q7 lag_q7 0 50p IC={ic_q7}
+Bout_q7 q7 0 V=V(lag_q7)
+.ends COUNTER8
+
+* 2-input AND gate, 5V logic
+.subckt 74HC08 a b y params: ic_y=0
+Braw raw 0 V=5*(0.5*(1+tanh(8*(V(a)-(2.5))))*0.5*(1+tanh(8*(V(b)-(2.5)))))
+Rlag raw lag 1k
+Clag lag 0 50p IC={ic_y}
+Bout y 0 V=V(lag)
+.ends 74HC08
+
+* 8-bit register, 5V logic
+.subckt REG8 i0 i1 i2 i3 i4 i5 i6 i7 o0 o1 o2 o3 o4 o5 o6 o7 clk params: ic_st0=0 ic_st1=0 ic_st2=0 ic_st3=0 ic_st4=0 ic_st5=0 ic_st6=0 ic_st7=0 ic_o0=0 ic_o1=0 ic_o2=0 ic_o3=0 ic_o4=0 ic_o5=0 ic_o6=0 ic_o7=0
+Bl_clk l_clk 0 V=0.5*(1+tanh(8*(V(clk)-(2.5))))
+Bl_i0 l_i0 0 V=0.5*(1+tanh(8*(V(i0)-(2.5))))
+Bst0_m st0_m_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st0_m)+(1-V(l_clk))*V(l_i0))-(.5))))
+Rst0_m st0_m_raw st0_m 1k
+Cst0_m st0_m 0 50p IC={ic_st0}
+Bst0 st0_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st0_m)+(1-V(l_clk))*V(st0))-(.5))))
+Rst0 st0_raw st0 1k
+Cst0 st0 0 50p IC={ic_st0}
+Bl_i1 l_i1 0 V=0.5*(1+tanh(8*(V(i1)-(2.5))))
+Bst1_m st1_m_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st1_m)+(1-V(l_clk))*V(l_i1))-(.5))))
+Rst1_m st1_m_raw st1_m 1k
+Cst1_m st1_m 0 50p IC={ic_st1}
+Bst1 st1_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st1_m)+(1-V(l_clk))*V(st1))-(.5))))
+Rst1 st1_raw st1 1k
+Cst1 st1 0 50p IC={ic_st1}
+Bl_i2 l_i2 0 V=0.5*(1+tanh(8*(V(i2)-(2.5))))
+Bst2_m st2_m_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st2_m)+(1-V(l_clk))*V(l_i2))-(.5))))
+Rst2_m st2_m_raw st2_m 1k
+Cst2_m st2_m 0 50p IC={ic_st2}
+Bst2 st2_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st2_m)+(1-V(l_clk))*V(st2))-(.5))))
+Rst2 st2_raw st2 1k
+Cst2 st2 0 50p IC={ic_st2}
+Bl_i3 l_i3 0 V=0.5*(1+tanh(8*(V(i3)-(2.5))))
+Bst3_m st3_m_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st3_m)+(1-V(l_clk))*V(l_i3))-(.5))))
+Rst3_m st3_m_raw st3_m 1k
+Cst3_m st3_m 0 50p IC={ic_st3}
+Bst3 st3_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st3_m)+(1-V(l_clk))*V(st3))-(.5))))
+Rst3 st3_raw st3 1k
+Cst3 st3 0 50p IC={ic_st3}
+Bl_i4 l_i4 0 V=0.5*(1+tanh(8*(V(i4)-(2.5))))
+Bst4_m st4_m_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st4_m)+(1-V(l_clk))*V(l_i4))-(.5))))
+Rst4_m st4_m_raw st4_m 1k
+Cst4_m st4_m 0 50p IC={ic_st4}
+Bst4 st4_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st4_m)+(1-V(l_clk))*V(st4))-(.5))))
+Rst4 st4_raw st4 1k
+Cst4 st4 0 50p IC={ic_st4}
+Bl_i5 l_i5 0 V=0.5*(1+tanh(8*(V(i5)-(2.5))))
+Bst5_m st5_m_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st5_m)+(1-V(l_clk))*V(l_i5))-(.5))))
+Rst5_m st5_m_raw st5_m 1k
+Cst5_m st5_m 0 50p IC={ic_st5}
+Bst5 st5_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st5_m)+(1-V(l_clk))*V(st5))-(.5))))
+Rst5 st5_raw st5 1k
+Cst5 st5 0 50p IC={ic_st5}
+Bl_i6 l_i6 0 V=0.5*(1+tanh(8*(V(i6)-(2.5))))
+Bst6_m st6_m_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st6_m)+(1-V(l_clk))*V(l_i6))-(.5))))
+Rst6_m st6_m_raw st6_m 1k
+Cst6_m st6_m 0 50p IC={ic_st6}
+Bst6 st6_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st6_m)+(1-V(l_clk))*V(st6))-(.5))))
+Rst6 st6_raw st6 1k
+Cst6 st6 0 50p IC={ic_st6}
+Bl_i7 l_i7 0 V=0.5*(1+tanh(8*(V(i7)-(2.5))))
+Bst7_m st7_m_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st7_m)+(1-V(l_clk))*V(l_i7))-(.5))))
+Rst7_m st7_m_raw st7_m 1k
+Cst7_m st7_m 0 50p IC={ic_st7}
+Bst7 st7_raw 0 V=0.5*(1+tanh(40*((V(l_clk)*V(st7_m)+(1-V(l_clk))*V(st7))-(.5))))
+Rst7 st7_raw st7 1k
+Cst7 st7 0 50p IC={ic_st7}
+Braw_o0 raw_o0 0 V=5*V(st0)
+Rlag_o0 raw_o0 lag_o0 1k
+Clag_o0 lag_o0 0 50p IC={ic_o0}
+Bout_o0 o0 0 V=V(lag_o0)
+Braw_o1 raw_o1 0 V=5*V(st1)
+Rlag_o1 raw_o1 lag_o1 1k
+Clag_o1 lag_o1 0 50p IC={ic_o1}
+Bout_o1 o1 0 V=V(lag_o1)
+Braw_o2 raw_o2 0 V=5*V(st2)
+Rlag_o2 raw_o2 lag_o2 1k
+Clag_o2 lag_o2 0 50p IC={ic_o2}
+Bout_o2 o2 0 V=V(lag_o2)
+Braw_o3 raw_o3 0 V=5*V(st3)
+Rlag_o3 raw_o3 lag_o3 1k
+Clag_o3 lag_o3 0 50p IC={ic_o3}
+Bout_o3 o3 0 V=V(lag_o3)
+Braw_o4 raw_o4 0 V=5*V(st4)
+Rlag_o4 raw_o4 lag_o4 1k
+Clag_o4 lag_o4 0 50p IC={ic_o4}
+Bout_o4 o4 0 V=V(lag_o4)
+Braw_o5 raw_o5 0 V=5*V(st5)
+Rlag_o5 raw_o5 lag_o5 1k
+Clag_o5 lag_o5 0 50p IC={ic_o5}
+Bout_o5 o5 0 V=V(lag_o5)
+Braw_o6 raw_o6 0 V=5*V(st6)
+Rlag_o6 raw_o6 lag_o6 1k
+Clag_o6 lag_o6 0 50p IC={ic_o6}
+Bout_o6 o6 0 V=V(lag_o6)
+Braw_o7 raw_o7 0 V=5*V(st7)
+Rlag_o7 raw_o7 lag_o7 1k
+Clag_o7 lag_o7 0 50p IC={ic_o7}
+Bout_o7 o7 0 V=V(lag_o7)
+.ends REG8
+
+* 8-bit DAC, inputs 5V logic
+.subckt DAC8 d0 d1 d2 d3 d4 d5 d6 d7 o vp params: ic_o=0
+Bl_d0 l_d0 0 V=0.5*(1+tanh(8*(V(d0)-(2.5))))
+Bl_d1 l_d1 0 V=0.5*(1+tanh(8*(V(d1)-(2.5))))
+Bl_d2 l_d2 0 V=0.5*(1+tanh(8*(V(d2)-(2.5))))
+Bl_d3 l_d3 0 V=0.5*(1+tanh(8*(V(d3)-(2.5))))
+Bl_d4 l_d4 0 V=0.5*(1+tanh(8*(V(d4)-(2.5))))
+Bl_d5 l_d5 0 V=0.5*(1+tanh(8*(V(d5)-(2.5))))
+Bl_d6 l_d6 0 V=0.5*(1+tanh(8*(V(d6)-(2.5))))
+Bl_d7 l_d7 0 V=0.5*(1+tanh(8*(V(d7)-(2.5))))
+Braw_o raw_o 0 V=V(vp)*(0.00392157*V(l_d0)+0.00784314*V(l_d1)+0.0156863*V(l_d2)+0.0313725*V(l_d3)+0.0627451*V(l_d4)+0.12549*V(l_d5)+0.25098*V(l_d6)+0.501961*V(l_d7))
+Rlag_o raw_o lag_o 1k
+Clag_o lag_o 0 50p IC={ic_o}
+Bout_o o 0 V=V(lag_o)
+.ends DAC8
+
+C1 n1 0 47n IC=0.001
+I1 n2 n1 DC 0.0005
+V1 n2 0 DC 5
+XU1A n3 n4 n5 n6 n7 n8 CD4013B ic_st=1 ic_q=5
+B1 n7 0 V=2.5+2.5*tanh(40000*(V(n1)-V(n9)))
+S1 n10 n1 n5 0 S_analog
+V2 n3 0 DC 5
+XU2 n11 n5 n12 n13 n14 n15 n16 n17 n18 n19 COUNTER8 ic_st1=1 ic_st4=1 ic_st7=1 ic_q1=5 ic_q4=5 ic_q7=5
+V3 n20 0 PULSE(0 5 1.99e-7 2e-9 2e-9 9.15969e-7 0.00000183594)
+XU3A n4 n20 n11 74HC08
+V4 n9 0 SIN(2.5 2.5 500 0 0 0)
+XU4 n19 n18 n17 n16 n15 n14 n13 n12 n29 n30 n31 n32 n33 n34 n35 n36 n5 REG8 ic_st0=1 ic_st1=1 ic_o0=5 ic_o1=5
+M1 n8 n7 n3 n3 M_default_digital
+XU5 n29 n30 n31 n32 n33 n34 n35 n36 n37 n38 DAC8 ic_o=0.0588235
+V5 n38 0 DC 5
+R1 0 n10 1
+Rfloat1 n6 0 100meg
+
+* the outputs and scope traces
+* SPICE's source currents are into the + terminal, the opposite of CircuitJS's
+.print tran V(n1) V(n9) I(V4)
+* uic starts from the parts' initial conditions, as CircuitJS does.  if SPICE
+* can't start the simulation, remove it to start from the operating point
+.tran 200n 44.729m uic
+.end

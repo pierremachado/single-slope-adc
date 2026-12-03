@@ -1,0 +1,96 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+% Compilar com pdfLaTeX (no Prism: compilador pdfLaTeX).
+
+% --- O TEMA MODERNO ---
+\usetheme{metropolis}
+\metroset{block=fill}
+\metroset{progressbar=frametitle}
+
+% Funciona em pdfLaTeX, XeLaTeX ou LuaLaTeX (inputenc/fontenc só no pdfLaTeX)
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\IfFileExists{brazilian.ldf}{\usepackage[brazilian]{babel}}{}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+
+% --- DADOS DA APRESENTAÇÃO ---
+\title{Conversor A/D de 8 bits por rampa simples}
+\subtitle{Implementação e resultados de simulação no Falstad}
+\author{Júlia Carneiro, Pedro Lucas Fernandes e Pierre Machado Novaes}
+\institute{TEC 501 · EPDS · Prof. Armando S. Sanca · UEFS}
+\date{Dezembro de 2026}
+\titlegraphic{\hfill\includegraphics[height=1.15cm]{figuras/logo_uefs}\hspace{2mm}\includegraphics[height=1.15cm]{figuras/logo_dir}}
+
+% --- CORES DO TEMA (as mesmas do trabalho anterior) ---
+\definecolor{CorPrimaria}{HTML}{2D3142}
+\definecolor{CorDestaque}{HTML}{9E2A2B}
+\definecolor{FundoClaro}{HTML}{FFFFFF}
+\definecolor{TextoEscuro}{HTML}{1A1A1D}
+
+\setbeamercolor{palette primary}{bg=CorPrimaria, fg=white}
+\setbeamercolor{frametitle}{bg=CorPrimaria, fg=white}
+\setbeamercolor{normal text}{fg=TextoEscuro, bg=FundoClaro}
+\setbeamercolor{progress bar}{fg=CorDestaque, bg=CorPrimaria!50}
+\setbeamercolor{title separator}{fg=CorDestaque}
+
+\makeatletter
+\setlength{\metropolis@progressinheadfoot@linewidth}{2pt}
+\setlength{\metropolis@titleseparator@linewidth}{2pt}
+\makeatother
+
+% --- CORES E COMANDOS USADOS NOS SLIDES E NAS FIGURAS (não apagar) ---
+\definecolor{ink}{HTML}{141414}
+\definecolor{muted}{HTML}{5E5E5A}
+\definecolor{rule}{HTML}{CFCFC9}
+\definecolor{azul}{HTML}{2150C8}     % mesma cor dos gráficos em figuras/
+\definecolor{laranja}{HTML}{C8551F}
+\definecolor{lavado}{HTML}{E4EAF8}
+\newcommand{\dado}[1]{\text{\small\textcolor{azul}{#1}}} % justificativa de cada passo
+\newcommand{\sen}{\operatorname{sen}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\chave}[1]{\begin{center}\colorbox{lavado}{\parbox{0.9\linewidth}{\centering #1}}\end{center}}
+\newcommand{\fonteprof}{{\tiny\textcolor{muted}{Figura: slides da disciplina (Prof. Edgar Silva Júnior)}}}
+\newcommand{\TF}{\mathfrak{F}}
+
+% --- Espaçamento das equações mais compacto (cabe mais em cada slide) ---
+\makeatletter
+\newcommand{\compactdisplay}{\setlength\abovedisplayskip{3pt plus 2pt}\setlength\belowdisplayskip{3pt plus 2pt}%
+  \setlength\abovedisplayshortskip{1pt plus 2pt}\setlength\belowdisplayshortskip{2pt plus 2pt}}
+\g@addto@macro\normalsize{\compactdisplay}
+\g@addto@macro\small{\compactdisplay}
+\g@addto@macro\footnotesize{\compactdisplay}
+\makeatother
+
+% --- CÓDIGO MATLAB NOS SLIDES ---
+\lstdefinestyle{matlab}{
+  language=Matlab, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{muted}\itshape, stringstyle=\color{laranja}, showstringspaces=false,
+  frame=single, rulecolor=\color{rule}, backgroundcolor=\color{lavado!40},
+  numbers=left, numberstyle=\tiny\color{muted}, xleftmargin=1.6em, framexleftmargin=1.4em,
+  columns=fullflexible, keepspaces=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ã}{{\~a}}1 {õ}{{\~o}}1 {ç}{{\c c}}1 {ê}{{\^e}}1 {â}{{\^a}}1 {×}{{$\times$}}1 {Δ}{{$\Delta$}}1
+}
+\lstset{style=matlab}
+\lstdefinestyle{mini}{style=matlab, basicstyle=\ttfamily\tiny, numbers=none, xleftmargin=0.4em, xrightmargin=0.4em, framexleftmargin=0.3em, aboveskip=3pt, belowskip=1pt}
+\newcommand{\nocodigo}{{\scriptsize\textbf{\textcolor{azul}{No código:}}}}
+
+\begin{document}
+
+\maketitle % o metropolis já cria o slide de capa
+
+% --- MÓDULOS DA APRESENTAÇÃO ---
+\input{secoes/01_introducao}
+\input{secoes/02_fundamentacao}
+\input{secoes/03_implementacao}
+\input{secoes/04_resultados}
+\input{secoes/05_conclusoes}
+
+\end{document}

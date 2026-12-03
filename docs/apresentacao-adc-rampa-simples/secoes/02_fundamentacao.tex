@@ -1,0 +1,69 @@
+% ============================================================
+% PARTE 1 Projeto e cálculos do gerador de rampa
+% ============================================================
+
+\section{Projeto e cálculos}
+
+\begin{frame}{Princípio da conversão}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item A fonte de corrente carrega $C$ com corrente constante, gerando uma rampa linear
+        \item O contador soma pulsos do relógio enquanto a rampa está abaixo de $V_{in}$
+        \item Quando a rampa alcança $V_{in}$, a contagem é o código de saída
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{align*}
+        v_C(t) &= \frac{I}{C}\,t \\[2pt]
+        t_c &= \frac{C\,V_{in}}{I} \\[2pt]
+        D &= \left\lfloor f_{clk}\,t_c \right\rfloor = \left\lfloor \frac{f_{clk}\,C}{I}\,V_{in} \right\rfloor
+      \end{align*}
+      \chave{O código é ideal quando $\dfrac{f_{clk}\,C}{I} = \dfrac{2^N}{V_{ref}}$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Dimensionamento}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{align*}
+        \text{LSB} &= \frac{V_{ref}}{2^N} = \frac{5}{256} = 19{,}53~\text{mV} \\[3pt]
+        \frac{dv_C}{dt} &= \frac{I}{C} = \frac{500~\mu\text{A}}{47~\text{nF}} = 10{,}64~\text{V/ms} \\[3pt]
+        T_{max} &= \frac{C\,V_{ref}}{I} = 470~\mu\text{s}
+      \end{align*}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{align*}
+        f_{clk} &= \frac{2^N}{T_{max}} = \frac{256}{470~\mu\text{s}} = 544{,}68~\text{kHz} \\[3pt]
+        f_{s,min} &= \frac{1}{T_{max}} \approx 2{,}13~\text{kS/s} \\[3pt]
+        f_{max} &< \frac{f_{s,min}}{2} \approx 1{,}06~\text{kHz}
+      \end{align*}
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \begin{itemize}
+    \item $I$ e $C$ escolhidos para uma rampa de algumas centenas de µs em fundo de escala
+    \item A frequência do relógio é consequência de $I$, $C$ e $V_{ref}$
+    \item A taxa de amostragem depende de $V_{in}$, e o pior caso é a entrada em 5~V
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Gerador de rampa no Falstad}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figuras/bloco_rampa.png}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item Fonte de corrente ideal de 500~µA alimentada por +5~V
+        \item Capacitor de 47~nF ligado ao terra
+        \item Chave analógica em paralelo com $C$ ($R_{on} = 1~\Omega$) descarrega o capacitor ao fim de cada conversão
+        \item O ponto de teste TP mostra a tensão da rampa
+      \end{itemize}
+      \vspace{0.3em}
+      \chave{Inclinação medida na simulação igual a 10,6~V/ms}
+    \end{column}
+  \end{columns}
+\end{frame}

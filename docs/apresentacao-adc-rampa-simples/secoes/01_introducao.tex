@@ -1,0 +1,84 @@
+% ============================================================
+% VISÃO GERAL (abertura, quem estiver com a palavra no início)
+% ============================================================
+
+\begin{frame}{Objetivo e especificações}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Objetivo}
+      \begin{itemize}
+        \item Projetar e simular um ADC de 8 bits por rampa simples
+        \item Validar com entrada senoidal e triangular de 500~Hz
+        \item Medir tempo de conversão e erros na própria simulação
+      \end{itemize}
+      \vspace{0.4em}
+      \textbf{Ferramenta}
+      \begin{itemize}
+        \item Falstad CircuitJS (simulação analógica e digital no mesmo circuito)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Parâmetro & Valor \\
+        \midrule
+        Resolução $N$ & 8 bits \\
+        Faixa de entrada & 0 a 5~V \\
+        LSB & 19,53~mV \\
+        Fonte de corrente $I$ & 500~µA \\
+        Capacitor $C$ & 47~nF \\
+        Relógio $f_{clk}$ & 544,68~kHz \\
+        Conversão máxima & 470~µs \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Arquitetura e divisão da apresentação}
+  \centering
+  \resizebox{0.92\textwidth}{!}{%
+  \begin{tikzpicture}[
+      font=\small,
+      blk/.style={draw, rounded corners=2pt, minimum height=0.95cm, minimum width=2.3cm, align=center, line width=0.8pt},
+      ped/.style={blk, fill=azul!15, draw=azul},
+      jul/.style={blk, fill=laranja!15, draw=laranja},
+      pie/.style={blk, fill=CorPrimaria!12, draw=CorPrimaria},
+      arr/.style={-{Latex[length=2mm]}, line width=0.8pt}]
+    \node[ped] (ramp) at (0,0.65) {Fonte $I$ + $C$\\(rampa)};
+    \node[ped] (vin)  at (0,-0.85) {Entrada $V_{in}$};
+    \node[jul] (cmp)  at (3.4,0) {Comparador};
+    \node[jul] (ctl)  at (6.6,0) {Controle\\FF D + MOSFET};
+    \node[pie] (clk)  at (3.4,2.1) {Relógio\\544,68 kHz};
+    \node[pie] (and)  at (6.6,2.1) {Porta E};
+    \node[pie] (ctr)  at (9.8,2.1) {Contador\\8 bits};
+    \node[pie] (lat)  at (9.8,0) {Latch};
+    \node[pie] (dsp)  at (12.8,0) {Display};
+    \draw[arr] (ramp.east) -- ++(0.45,0) |- ([yshift=0.2cm]cmp.west);
+    \draw[arr] (vin.east) -- ++(0.45,0) |- ([yshift=-0.2cm]cmp.west);
+    \draw[arr] (cmp) -- (ctl);
+    \draw[arr] (clk) -- (and);
+    \draw[arr] (ctl) -- (and);
+    \draw[arr] (and) -- (ctr);
+    \draw[arr] (ctr) -- (lat);
+    \draw[arr] (lat) -- (dsp);
+    \draw[arr, dashed] (ctl.south) -- ++(0,-1.25) -| node[pos=0.25, below, font=\scriptsize]{tracejado indica descarga de $C$, reset do contador e Ld do latch} ([xshift=-0.3cm]ramp.west) -- (ramp.west);
+    \draw[arr, dashed] (ctl.east) -- ++(0.5,0) |- ([yshift=-0.3cm]ctr.west);
+    \draw[arr, dashed] ([yshift=-0.25cm]ctl.east) -- ++(0.75,0) |- ([yshift=-0.25cm]lat.west);
+  \end{tikzpicture}}
+
+  \vspace{0.6em}
+  {\footnotesize\begin{tabular}{lll}
+    \textcolor{azul}{\rule{0.8em}{0.8em}} Projeto e cálculos &
+    \textcolor{laranja}{\rule{0.8em}{0.8em}} Comparador e controle &
+    \textcolor{CorPrimaria}{\rule{0.8em}{0.8em}} Saída digital e resultados
+  \end{tabular}}
+\end{frame}
+
+\begin{frame}{Circuito completo no Falstad}
+  \centering
+  \includegraphics[width=0.86\textwidth]{figuras/circuito_completo.png}
+
+  {\scriptsize\textcolor{muted}{Circuto s}}
+\end{frame}

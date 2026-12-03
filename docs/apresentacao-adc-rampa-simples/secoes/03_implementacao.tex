@@ -1,0 +1,72 @@
+% ============================================================
+% PARTE 2  Comparador e lógica de controle
+% ============================================================
+
+\section{Comparador e controle}
+
+\begin{frame}{Comparador}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figuras/bloco_comparador_controle.png}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \begin{itemize}
+        \item Amplificador operacional em malha aberta, ganho $10^5$
+        \item Entrada inversora recebe $V_{in}$ e a não inversora recebe a rampa
+        \item Saída limitada entre 0 e 5~V, compatível com a lógica digital
+      \end{itemize}
+      \begin{align*}
+        v_{rampa} < V_{in} &\;\Rightarrow\; \text{saída} = 0~\text{V} \\
+        v_{rampa} \ge V_{in} &\;\Rightarrow\; \text{saída} = 5~\text{V}
+      \end{align*}
+      {\footnotesize Com ganho $10^5$ e excursão de 5~V, a saída satura com 50~µV de diferença entre as entradas, bem abaixo de 1~LSB.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lógica de controle}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \small
+      \begin{itemize}
+        \item A saída do comparador vai ao \textit{reset} (R) do flip-flop D e ao gate do MOSFET
+        \item O MOSFET liga +5~V à entrada \textit{set} (S)
+        \item $\overline{Q}$ comanda a chave de descarga, o \textit{reset} do contador e, por um inversor, o Ld do latch
+        \item $Q$ e o relógio entram na porta E que alimenta o contador
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.57\textwidth}
+      \centering
+      \small
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        & rampa $< V_{in}$ & rampa $\ge V_{in}$ \\
+        \midrule
+        Comparador & 0 & 1 \\
+        $\overline{Q}$ & 0 & 1 \\
+        Chave de $C$ & aberta & fechada \\
+        Contador & conta & zerado \\
+        Latch (Ld) & transparente & retém \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.6em}
+      \raggedright
+      {\footnotesize Na simulação, $S$ permanece em nível alto, de modo que $Q$ fica em 1 e a porta E deixa o relógio passar o tempo todo. O fim da contagem é feito pelo \textit{reset} vindo de $\overline{Q}$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Formas de onda na simulação}
+  \centering
+  \includegraphics[width=0.95\textwidth]{figuras/scope_senoide.png}
+
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Vermelho, entrada senoidal de 0 a 5~V e 500~Hz. Verde, tensão no capacitor
+    \item Cada rampa sobe até tocar $V_{in}$ e volta a zero, iniciando a conversão seguinte
+    \item Perto do pico as rampas são longas e perto do vale são curtas, o que torna a amostragem não uniforme
+  \end{itemize}
+\end{frame}
