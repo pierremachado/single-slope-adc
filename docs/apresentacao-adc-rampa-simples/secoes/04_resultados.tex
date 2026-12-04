@@ -4,5 +4,79 @@
 
 \section{Saída digital e resultados}
 
+\begin{frame}{Bloco digital e validação no LTspice}
+  \begin{columns}[c]
+    \begin{column}{0.40\textwidth}
+      \centering
+      \includegraphics[height=0.68\textheight,width=\linewidth,keepaspectratio]{figuras/bloco_digital.png}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \begin{itemize}
+        \item Contador de 8 bits (0 a 255), \textit{latch} de retenção e display decimal
+        \item No LTspice, a saída alimenta um DAC linear de 8 bits para reconstrução do sinal
+        \item Quatro cenários (0 a 5~V): senoide e triangular em \textbf{500~Hz} e \textbf{1~Hz}
+      \end{itemize}
+      \vspace{0.4em}
+      \chave{\footnotesize Passo médio: \textbf{19,54~mV} (ideal: 19,53~mV)\\Todos os 256 códigos validados}
+    \end{column}
+  \end{columns}
+\end{frame}
 
+\begin{frame}{Desempenho dinâmico em 500~Hz}
+  \centering
+  \vspace{-0.2em}
+  \includegraphics[height=0.73\textheight,width=0.98\textwidth,keepaspectratio]{figuras/fig1_waveforms_500hz.png}
+
+  \vspace{0.1em}
+  \chave{\footnotesize Amostragem irregular ($T_{\mathrm{conv}}$ de 1 a 470~µs) e erro de retenção sem \textit{sample and hold}: 77 conv./ciclo na senoide ($T_{\text{médio}} = 26$~µs) e 26 na triangular ($T_{\text{médio}} = 77$~µs).}
+\end{frame}
+
+\begin{frame}{Caracterização estática em 1~Hz e \textit{overflow}}
+  \centering
+  \vspace{-0.2em}
+  \includegraphics[height=0.73\textheight,width=0.98\textwidth,keepaspectratio]{figuras/fig2_waveforms_1hz.png}
+
+  \vspace{0.1em}
+  \chave{\footnotesize Na faixa útil (0 a 4,98~V), o erro fica em $\pm 1$~LSB ($\text{RMSE} \approx 0{,}40$~LSB pelo relógio livre).\\Acima de 4,982~V ocorre \textit{overflow} ($255 \rightarrow 0$).}
+\end{frame}
+
+\begin{frame}{Curva de transferência estática (1~Hz)}
+  \centering
+  \vspace{-0.1em}
+  \includegraphics[height=0.70\textheight,width=0.98\textwidth,keepaspectratio]{figuras/fig3_transfer_curve_1hz.png}
+
+  \vspace{0.2em}
+  \chave{\footnotesize Ganho $\approx 1{,}000$ ~·~ Erro de ganho $< 0{,}04$~LSB ~·~ \textit{Offset} $< 0{,}07$~LSB ~·~ Fundo de escala $< 0{,}08$~LSB}
+\end{frame}
+
+\begin{frame}{Linearidade (DNL e INL) e monotonicidade}
+  \centering
+  \vspace{-0.2em}
+  \includegraphics[height=0.73\textheight,width=0.98\textwidth,keepaspectratio]{figuras/fig4_dnl_inl_1hz.png}
+
+  \vspace{0.1em}
+  \chave{\footnotesize Zero códigos ausentes ~·~ DNL em $[-0{,}67,\,+0{,}71]$~LSB ($\pm 0{,}23$ direto)\\INL em $\pm 0{,}37$~LSB ~·~ Monotônico em 0--4,98~V}
+\end{frame}
+
+\begin{frame}{Síntese dos resultados: 500~Hz vs.\ 1~Hz}
+  \centering
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{500~Hz}} & \multicolumn{2}{c}{\textbf{1~Hz}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    \textbf{Métrica} & \textbf{Senoide} & \textbf{Triangular} & \textbf{Senoide} & \textbf{Triangular} \\
+    \midrule
+    $T_{\mathrm{conv}}$ médio (µs) & 26,0 & 77,2 & 26,0 & 76,0 \\
+    $f_{s,\mathrm{ef}}$ média (kHz) & 38,5 & 12,9 & 38,5 & 13,2 \\
+    RMSE das conversões (LSB) & 0,401 & 0,399 & 0,400 & 0,412 \\
+    Erro de \textit{offset} / ganho (LSB) & $-0{,}02$ / $+0{,}30$ & $-0{,}07$ / $+0{,}03$ & $-0{,}05$ / $-0{,}03$ & $-0{,}06$ / $+0{,}04$ \\
+    INL por histograma (LSB) & $[-20{,}4,\,+77{,}3]$ & $[-25{,}7,\,+50{,}3]$ & $[-0{,}37,\,+0{,}36]$ & $[-0{,}35,\,+0{,}36]$ \\
+    Códigos ausentes & 210 & 221 & \textbf{0} & \textbf{0} \\
+    \textit{Overflows} ($255 \rightarrow 0$) & 0 & 0 & 50 & 2 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  \chave{\footnotesize Em 500~Hz os códigos ausentes vêm da subamostragem dinâmica; em 1~Hz confirma-se a alta linearidade estática do conversor.}
 \end{frame}

@@ -1,43 +1,59 @@
 % ============================================================
-% PARTE 2  Comparador e lógica de controle
+% PARTE 2  JÚLIA  Comparador e lógica de controle
 % ============================================================
 
 \section{Comparador e controle}
 
 \begin{frame}{Comparador}
   \begin{columns}[c]
-    \begin{column}{0.5\textwidth}
+    \begin{column}{0.48\textwidth}
       \centering
       \includegraphics[width=\linewidth]{figuras/bloco_comparador_controle.png}
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.5\textwidth}
       \small
       \begin{itemize}
-        \item Amplificador operacional em malha aberta, ganho $10^5$
-        \item Entrada inversora recebe $V_{in}$ e a não inversora recebe a rampa
-        \item Saída limitada entre 0 e 5~V, compatível com a lógica digital
+        \item Amplificador operacional em malha aberta, com alimentação simples de 5~V
+        \item Entrada não inversora ($v_p$) recebe a rampa e a inversora ($v_n$) recebe $V_{in}$
       \end{itemize}
-      \begin{align*}
-        v_{rampa} < V_{in} &\;\Rightarrow\; \text{saída} = 0~\text{V} \\
-        v_{rampa} \ge V_{in} &\;\Rightarrow\; \text{saída} = 5~\text{V}
-      \end{align*}
-      {\footnotesize Com ganho $10^5$ e excursão de 5~V, a saída satura com 50~µV de diferença entre as entradas, bem abaixo de 1~LSB.}
+      \begin{equation*}
+        v_{out} = A\,(v_p - v_n)
+      \end{equation*}
+      \begin{itemize}
+        \item A saída satura em 0~V enquanto a rampa está abaixo de $V_{in}$ e em 5~V quando a rampa passa de $V_{in}$
+        \item Com $A = 10^5$, 50~µV entre as entradas já bastam para mudar a saída, bem abaixo de 1~LSB (19,53~mV)
+      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
+\begin{frame}{O comparador define o instante de amostragem}
+  \centering
+  \includegraphics[width=0.95\textwidth]{figuras/scope_senoide.png}
+
+  {\scriptsize\textcolor{muted}{Falstad, entrada senoidal de 500~Hz (vermelho) e tensão no capacitor (verde).}}
+
+  \vspace{0.3em}
+  \raggedright
+  \small
+  \begin{itemize}
+    \item O circuito não tem \textit{sample and hold}, então $V_{in}$ continua variando enquanto a rampa sobe
+    \item O código corresponde ao valor de $V_{in}$ no instante em que a rampa o cruza, e o \textit{latch} retém apenas o código digital
+    \item Cada conversão dura de cerca de 1~µs, perto de 0~V, até 470~µs, perto de 5~V, por isso a taxa de amostragem não é fixa
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Lógica de controle}
   \begin{columns}[T]
-    \begin{column}{0.4\textwidth}
+    \begin{column}{0.42\textwidth}
       \small
       \begin{itemize}
-        \item A saída do comparador vai ao \textit{reset} (R) do flip-flop D e ao gate do MOSFET
-        \item O MOSFET liga +5~V à entrada \textit{set} (S)
-        \item $\overline{Q}$ comanda a chave de descarga, o \textit{reset} do contador e, por um inversor, o Ld do latch
+        \item A saída do comparador vai ao \textit{reset} (R) do flip-flop D e ao gate do MOSFET, que liga +5~V ao \textit{set} (S)
         \item $Q$ e o relógio entram na porta E que alimenta o contador
+        \item $\overline{Q}$ descarrega o capacitor, zera o contador e, por um inversor, comanda o Ld do \textit{latch}
       \end{itemize}
     \end{column}
-    \begin{column}{0.57\textwidth}
+    \begin{column}{0.55\textwidth}
       \centering
       \small
       \begin{tabular}{@{}lcc@{}}
@@ -48,25 +64,40 @@
         $\overline{Q}$ & 0 & 1 \\
         Chave de $C$ & aberta & fechada \\
         Contador & conta & zerado \\
-        Latch (Ld) & transparente & retém \\
+        \textit{Latch} (Ld) & transparente & retém \\
         \bottomrule
       \end{tabular}
-
-      \vspace{0.6em}
-      \raggedright
-      {\footnotesize Na simulação, $S$ permanece em nível alto, de modo que $Q$ fica em 1 e a porta E deixa o relógio passar o tempo todo. O fim da contagem é feito pelo \textit{reset} vindo de $\overline{Q}$.}
     \end{column}
   \end{columns}
+  \vspace{0.3em}
+  \chave{\footnotesize No LTspice, o \textit{reset} dura cerca de 800~ns, ou $8{,}5\,\tau$ com $\tau = 2~\Omega \times 47~\text{nF} = 94$~ns, e descarrega o capacitor a menos de 1~mV. Se ele terminasse logo que a rampa caísse abaixo de $V_{in}$, a rampa seguinte começaria fora de 0~V e somaria um erro de \textit{offset}.}
 \end{frame}
 
-\begin{frame}{Formas de onda na simulação}
+\begin{frame}{Ciclo de conversão no tempo}
   \centering
-  \includegraphics[width=0.95\textwidth]{figuras/scope_senoide.png}
+  \resizebox{0.76\textwidth}{!}{%
+  \begin{tikzpicture}[font=\small]
+    \node[anchor=east] at (-0.2,3.0) {$V_{in}$ e rampa};
+    \node[anchor=east] at (-0.2,1.45) {$\overline{Q}$ (\textit{reset})};
+    \node[anchor=east] at (-0.2,0.35) {Contador};
+    \foreach \x in {3.74,7.207,10.258} \draw[rule, dashed] (\x,-0.05) -- (\x,4.1);
+    \draw[rule] (0,2.2) -- (11,2.2);
+    \draw[laranja, line width=1.2pt] (0,3.9) -- (11,3.3);
+    \draw[azul, line width=1pt] (0,2.2) -- (3.74,3.696) -- (3.74,2.2) (3.94,2.2) -- (7.207,3.507) -- (7.207,2.2) (7.407,2.2) -- (10.258,3.340) -- (10.258,2.2) (10.458,2.2) -- (11,2.417);
+    \draw[ink, line width=0.9pt] (0,1.2) -- (3.74,1.2) -- (3.74,1.7) -- (3.94,1.7) -- (3.94,1.2) -- (7.207,1.2) -- (7.207,1.7) -- (7.407,1.7) -- (7.407,1.2) -- (10.258,1.2) -- (10.258,1.7) -- (10.458,1.7) -- (10.458,1.2) -- (11,1.2);
+    \draw[rule] (0,0) -- (11,0);
+    \draw[CorPrimaria, line width=1pt] (0,0) -- (3.74,0.75) -- (3.74,0) (3.94,0) -- (7.207,0.65) -- (7.207,0) (7.407,0) -- (10.258,0.57) -- (10.258,0) (10.458,0) -- (11,0.11);
+    \node[above left, font=\scriptsize] at (3.74,0.75) {$D_1$};
+    \node[above left, font=\scriptsize] at (7.207,0.65) {$D_2$};
+    \node[above left, font=\scriptsize] at (10.258,0.57) {$D_3$};
+    \draw[-{Latex[length=2mm]}] (0,-0.45) -- (11,-0.45) node[below left, font=\scriptsize] {tempo};
+  \end{tikzpicture}}
 
-  \vspace{0.4em}
+  \vspace{0.2em}
+  \raggedright
+  \small
   \begin{itemize}
-    \item Vermelho, entrada senoidal de 0 a 5~V e 500~Hz. Verde, tensão no capacitor
-    \item Cada rampa sobe até tocar $V_{in}$ e volta a zero, iniciando a conversão seguinte
-    \item Perto do pico as rampas são longas e perto do vale são curtas, o que torna a amostragem não uniforme
+    \item O relógio corre livre, sem sincronismo com o início da rampa, o que acrescenta até 1 pulso de incerteza em cada conversão
+    \item Os atrasos do comparador e da lógica deslocam todas as transições igualmente e aparecem como erro de \textit{offset}, que ficou abaixo de 0,07~LSB
   \end{itemize}
 \end{frame}

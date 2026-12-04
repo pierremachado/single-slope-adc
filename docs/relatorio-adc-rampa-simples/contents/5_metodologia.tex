@@ -25,7 +25,7 @@ Nota-se, portanto, que a tensão sobre o capacitor apresenta comportamento linea
     \frac{dv(t)}{dt} = \frac{500 \cdot 10^{-6}}{47 \cdot 10^{-9}} \approx 10{,}64 \ \frac{V}{ms}
 \end{equation}
 
-Dessa maneira, é possível obter, através da equação 3, o tempo máximo $T_{max}$ de conversão considerando a tensão de referência de 5 V, que é a máxima que o capacitor consegue armazenar.
+Dessa maneira, é possível obter, através da Equação~\eqref{eq:fund_tc}, o tempo máximo $T_{max}$ de conversão considerando a tensão de referência de 5~V, que é a máxima que o capacitor consegue armazenar.
 
 \begin{equation}
     T_{max} = \frac{CV_{ref}}{I_0} = 470 \ \mu s
@@ -81,15 +81,16 @@ As entradas não-inversora ($v_p$) e inversora ($v_n$) têm, respectivamente, a 
 
 \begin{equation}
     v_{out} = A \cdot (v_p - v_n)
+    \label{eq:met_comp}
 \end{equation}
 
-Avaliando a Equação 16, nota-se que, enquanto $v_p$, isto é, a tensão da rampa, for menor que a tensão do sinal de entrada, $v_{out}$ satura para zero; em caso contrário, satura para 5 V. Este sinal é utilizado para parar a contagem e iniciar uma nova, realizando o controle de \textit{set} e \textit{reset} do flip-flop.
+Avaliando a Equação~\eqref{eq:met_comp}, nota-se que, enquanto $v_p$, isto é, a tensão da rampa, for menor que a tensão do sinal de entrada, $v_{out}$ satura para zero; em caso contrário, satura para 5 V. Este sinal é utilizado para parar a contagem e iniciar uma nova, realizando o controle de \textit{set} e \textit{reset} do flip-flop.
 
-Nota-se, pela Figura \ref{fig2}, que a saída do comparador, caso em 5 V, aciona um transistor de efeito de campo que aciona o \textit{set} do flip-flop D e inicia uma nova contagem ao mudar o estado do flip-flop. A saída $Q$, portanto, é combinada logicamente com o \textit{clock} anteriormente calculado, através da porta lógica \textit{and}, para realizar a contagem. O flip-flop tem como saída também $\bar{Q}$, que controla o \textit{reset} do contador para iniciar uma nova contagem; curto-circuita o capacitor para gerar uma nova rampa e, combinada logicamente com um inversor, ativa o \textit{loaded} do \textit{latch} para registrar o dado captado.
+Nota-se, pela Figura \ref{fig2}, que a saída do comparador, caso em 5 V, aciona um transistor de efeito de campo que aciona o \textit{set} do flip-flop D e inicia uma nova contagem ao mudar o estado do flip-flop. A saída $Q$, portanto, é combinada logicamente com o \textit{clock} anteriormente calculado, através da porta lógica \textit{and}, para realizar a contagem. O flip-flop tem como saída também $\bar{Q}$, que controla o \textit{reset} do contador para iniciar uma nova contagem; curto-circuita o capacitor para gerar uma nova rampa e, combinada logicamente com um inversor, ativa o \textit{load} do \textit{latch} para registrar o dado captado, conforme ilustrado na Figura~\ref{fig3}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.4\textwidth]{images/3.png}
+    \includegraphics[width=0.9\columnwidth]{images/3.png}
     \caption{Contador, Latch e Display Decimal. Fonte: Elaboração própria.}
     \label{fig3}
 \end{figure}

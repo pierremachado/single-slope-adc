@@ -1,1 +1,116 @@
---
+\subsection{Simulações Realizadas e Verificação dos Níveis de Quantização}
+
+Para extrair as formas de onda com maior resolução temporal e obter amostras suficientes para o cálculo dos erros, o circuito projetado no Falstad foi reproduzido no LTspice mantendo os mesmos parâmetros elétricos ($I_0 = 500\ \mu\mathrm{A}$, $C = 47\ \mathrm{nF}$, $f_{clk} = 544{,}68\ \mathrm{kHz}$, resistência de descarga total de $2\ \Omega$ e faixa de 0 a 5~V em 8~bits). Os blocos digitais foram representados por modelos nativos do simulador e o pulso de \textit{reset} foi mantido por aproximadamente $800\ \mathrm{ns}$ ($\approx 8{,}5\,\tau$), assegurando a descarga completa do capacitor para menos de $1\ \mathrm{mV}$ entre conversões sem os transientes numéricos observados quando o passo de simulação é comparável à constante de descarga $\tau = R C$. A saída do registrador foi conectada a um DAC linear de 8~bits para reconstrução direta do sinal quantizado, e os dados foram exportados e processados em Python e GNU Octave.
+
+Foram simulados quatro cenários, todos com amplitude de 0 a 5~V: ondas senoidal e triangular em 500~Hz (20~ms de simulação) e em 1~Hz (1,05~s de simulação). A inclusão da frequência de 1~Hz permite percorrer lentamente toda a faixa de entrada e validar cada degrau de quantização. Deste modo, todos os 256 códigos digitais (0 a 255) foram atingidos, com largura média de degrau medida de $19{,}54\ \mathrm{mV}$, em concordância com o passo teórico de $\mathrm{LSB} = 5 / 256 = 19{,}53\ \mathrm{mV}$. Verificou-se ainda que, como o relógio foi ajustado para 256 pulsos em $470\ \mu\mathrm{s}$, o último código válido (255) ocorre próximo de $4{,}98\ \mathrm{V}$; acima de $4{,}982\ \mathrm{V}$, o contador de 8~bits ultrapassa 255 e retorna a zero (\textit{overflow}).
+
+\subsection{Tempo de Conversão e Desempenho Dinâmico em 500~Hz}
+
+Conforme previsto pela relação linear entre a tensão de entrada e a duração da rampa, o tempo de conversão variou de aproximadamente $1\ \mu\mathrm{s}$ próximo de 0~V até cerca de $470\ \mu\mathrm{s}$ próximo de 5~V. Em operação contínua, isso faz com que a taxa de amostragem não seja fixa: ela é elevada nos vales do sinal e cai até o limite de pior caso de $2{,}13\ \mathrm{kS/s}$ nos picos. Observa-se que o tempo médio de conversão foi de $26{,}0\ \mu\mathrm{s}$ ($f_{s,\mathrm{ef}} \approx 38{,}5\ \mathrm{kHz}$) para a senoide e cerca de $76\ \mu\mathrm{s}$ ($f_{s,\mathrm{ef}} \approx 13\ \mathrm{kHz}$) para a triangular. A diferença ocorre porque a onda senoidal permanece mais tempo próxima de 0~V, onde a rampa é reiniciada rapidamente, gerando cerca de 77 conversões por ciclo em 500~Hz, contra apenas 26 na triangular.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{images/fig1_waveforms_500hz.png}
+    \caption{Formas de onda em 500~Hz (2 ciclos): entrada $V_{in}$, rampa $V(n1)$ e saída DAC $V(n37)$ para os sinais senoidal (topo) e triangular (base).}
+    \label{fig:res_wave_500hz}
+\end{figure}
+
+Na Figura~\ref{fig:res_500hz}, observa-se que, embora os pontos medidos no instante exato de cruzamento ainda acompanhem a reta ideal (RMSE de apenas $0{,}40\ \mathrm{LSB}$), o pequeno número de conversões por ciclo deixa 210 códigos sem ocorrência na senoide e 221 na triangular. Esses códigos ausentes têm origem puramente dinâmica (subamostragem) e distorcem o histograma em 500~Hz, confirmando que a caracterização estática do conversor deve ser feita em baixa frequência.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{images/fig5_analise_500hz.png}
+    \caption{Transferência nos instantes de comparação e DNL/INL por histograma em 500~Hz, evidenciando os códigos não excitados por subamostragem dinâmica.}
+    \label{fig:res_500hz}
+\end{figure}
+
+\subsection{Análise de Erros Estáticos em 1~Hz: Offset, Ganho e Fundo de Escala}
+
+Em 1~Hz, a variação da entrada durante uma única rampa é desprezível, menos de $0{,}01\ \mathrm{V}$ mesmo no pior caso, permitindo avaliar diretamente os erros estáticos. A Figura~\ref{fig:res_wave_1hz} mostra a sobreposição entre a entrada e a saída do DAC ao longo de um ciclo completo, junto com o erro de conversão ponto a ponto. Na faixa útil (0 a $4{,}98\ \mathrm{V}$), o erro permanece confinado em $[-1,\ +1]\ \mathrm{LSB}$, com RMSE de $0{,}400\ \mathrm{LSB}$ na senoidal e $0{,}412\ \mathrm{LSB}$ na triangular. Esse valor supera ligeiramente o limite teórico de um quantizador sincronizado ($\mathrm{LSB}/\sqrt{12} \approx 0{,}289\ \mathrm{LSB}$) porque o relógio de $544{,}68\ \mathrm{kHz}$ corre livremente, sem sincronização com o início da rampa, somando uma incerteza uniforme de até 1 pulso de clock ($\sqrt{1/12 + 1/12} \approx 0{,}408\ \mathrm{LSB}$). Nota-se também que a nuvem de pontos é muito mais densa perto de 0~V e mais espaçada perto de 5~V, reflexo direto do tempo de conversão variável.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{images/fig2_waveforms_1hz.png}
+    \caption{Formas de onda em 1~Hz (topo: entrada $V_{in}$ vs. saída DAC $V(n37)$, com \textit{overflow} $255 \rightarrow 0$ no pico de 5~V) e erro de conversão na faixa útil em LSB (base).}
+    \label{fig:res_wave_1hz}
+\end{figure}
+
+As curvas de transferência obtidas em 1~Hz (Figura~\ref{fig:res_transfer_1hz}) coincidem visualmente com a reta ideal ao longo de toda a faixa. Pela regressão linear aplicada na região central livre de saturação (Tabela~\ref{tab:res_estatica}), o ganho medido foi de $0{,}9999$ na senoidal e $1{,}0001$ na triangular, resultando em erro de ganho inferior a $0{,}04\ \mathrm{LSB}$ ($0{,}72\ \mathrm{mV}$), erro de \textit{offset} abaixo de $0{,}07\ \mathrm{LSB}$ ($1{,}20\ \mathrm{mV}$) e erro de fundo de escala abaixo de $0{,}08\ \mathrm{LSB}$ ($1{,}50\ \mathrm{mV}$). Esses valores residuais refletem a precisão do dimensionamento e o pequeno atraso de propagação do comparador e da lógica de controle.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{images/fig3_transfer_curve_1hz.png}
+    \caption{Curvas de transferência estática em 1~Hz (senoidal à esquerda, triangular à direita), comparando os códigos medidos com a reta ideal ($256/5\ \mathrm{V}$) e a regressão linear.}
+    \label{fig:res_transfer_1hz}
+\end{figure}
+
+Por outro lado, a Figura~\ref{fig:res_wave_1hz} evidencia o efeito prático do \textit{overflow} no topo da escala: sempre que $V_{in} > 4{,}982\ \mathrm{V}$, a saída cai bruscamente de 5~V para 0~V. Na onda senoidal, cujo pico é mais achatado, esse retorno a zero ocorreu 50 vezes, elevando o RMSE da onda contínua para $766{,}7\ \mathrm{mV}$. Na triangular, cujo vértice é agudo, houve apenas 2 ocorrências, mantendo o RMSE da onda contínua em $153{,}8\ \mathrm{mV}$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Erros estáticos e desempenho temporal do ADC ($8\ \mathrm{bits}$, $V_{ref}=5\ \mathrm{V}$, $1\ \mathrm{LSB}=19{,}53\ \mathrm{mV}$).}
+    \label{tab:res_estatica}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \resizebox{\columnwidth}{!}{%
+    \begin{tabular}{lcccc}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{500~Hz}} & \multicolumn{2}{c}{\textbf{1~Hz}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{Métrica} & \textbf{Seno} & \textbf{Tri.} & \textbf{Seno} & \textbf{Tri.} \\
+        \midrule
+        Conversões & 693 & 233 & 38.511 & 13.162 \\
+        $T_{\mathrm{conv}}$ médio ($\mu$s) & 26,0 & 77,2 & 26,0 & 76,0 \\
+        $f_{s,\mathrm{ef}}$ média (kHz) & 38,5 & 12,9 & 38,5 & 13,2 \\
+        Ganho medido & 1,0012 & 1,0001 & 0,9999 & 1,0001 \\
+        Erro de ganho (LSB) & $+0{,}30$ & $+0{,}03$ & $-0{,}03$ & $+0{,}04$ \\
+        Erro de \textit{offset} (LSB) & $-0{,}02$ & $-0{,}07$ & $-0{,}05$ & $-0{,}06$ \\
+        Erro fundo de escala (LSB) & $+0{,}27$ & $-0{,}04$ & $-0{,}08$ & $-0{,}02$ \\
+        Overflows ($255 \rightarrow 0$) & 0 & 0 & 50 & 2 \\
+        RMSE conversões (LSB) & 0,401 & 0,399 & 0,400 & 0,412 \\
+        RMSE onda contínua (mV) & 974,9 & 788,0 & 766,7 & 153,8 \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\subsection{Linearidade (DNL e INL), Monotonicidade e Discussão}
+
+No conversor de rampa simples, contar diretamente o número de conversões por código distorceria o teste de histograma, pois tensões baixas geram milhares de conversões enquanto tensões próximas de 5~V geram poucas dezenas. Para contornar esse viés, o histograma foi calculado sobre a saída retida do registrador reamostrada em intervalos de tempo uniformes ao longo de um ciclo inteiro, aplicando distribuição uniforme para a triangular e a correção senoidal da norma IEEE~1241 para a senoide~\cite{ieee1241}. Como contraprova, DNL e INL também foram obtidos diretamente a partir da distância entre os centros médios de tensão de códigos adjacentes.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{images/fig4_dnl_inl_1hz.png}
+    \caption{Não linearidade diferencial (DNL) e integral (INL) em 1~Hz, comparando o método de histograma (IEEE~1241 / uniforme) com o método direto por transições.}
+    \label{fig:res_dnl_inl_1hz}
+\end{figure}
+
+Os resultados da Figura~\ref{fig:res_dnl_inl_1hz} e da Tabela~\ref{tab:res_linearidade} confirmam a boa linearidade intrínseca da topologia. Em 1~Hz, não houve nenhum código ausente (\textit{missing code}), a DNL pelo histograma ficou entre $-0{,}67$ e $+0{,}71\ \mathrm{LSB}$ (e entre $-0{,}22$ e $+0{,}23\ \mathrm{LSB}$ pelo método direto) e a INL permaneceu dentro de $\pm 0{,}37\ \mathrm{LSB}$ em ambos os métodos. O ligeiro aumento na oscilação da DNL nos códigos superiores (acima de 150) deve-se apenas à menor quantidade de amostras disponíveis por nível perto de 5~V, já que cada rampa dura mais tempo nessa região.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Linearidade (DNL e INL), códigos ausentes e monotonicidade nos quatro cenários simulados.}
+    \label{tab:res_linearidade}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \resizebox{\columnwidth}{!}{%
+    \begin{tabular}{lcccc}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{500~Hz}} & \multicolumn{2}{c}{\textbf{1~Hz}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{Métrica} & \textbf{Seno} & \textbf{Tri.} & \textbf{Seno} & \textbf{Tri.} \\
+        \midrule
+        DNL hist. (LSB) & $[-1{,}0, +36{,}0]$ & $[-1{,}0, +37{,}7]$ & $[-0{,}64, +0{,}71]$ & $[-0{,}67, +0{,}43]$ \\
+        INL hist. (LSB) & $[-20{,}4, +77{,}3]$ & $[-25{,}7, +50{,}3]$ & $[-0{,}37, +0{,}36]$ & $[-0{,}35, +0{,}36]$ \\
+        DNL direto (LSB) & --- & --- & $[-0{,}22, +0{,}23]$ & $[-0{,}22, +0{,}18]$ \\
+        INL direto (LSB) & --- & --- & $[-0{,}32, +0{,}13]$ & $[-0{,}33, +0{,}11]$ \\
+        \textit{Missing codes} & 210 & 221 & 0 & 0 \\
+        Monot. ($0$--$4{,}98\ \mathrm{V}$) & Sim & Sim & Sim & Sim \\
+        Monot. ($0$--$5{,}00\ \mathrm{V}$) & Sim & Sim & Não* & Não* \\
+        \bottomrule
+        \multicolumn{5}{l}{\footnotesize *Quebra apenas no topo ($V_{in} > 4{,}982\ \mathrm{V}$) devido ao \textit{overflow} $255 \rightarrow 0$.}
+    \end{tabular}}
+\end{table}
+
+Quanto à monotonicidade, a curva de transferência média cresceu de forma estritamente não decrescente em toda a faixa útil (0 a $4{,}98\ \mathrm{V}$), com zero inversões, validando na prática a propriedade monotônica do conversor de rampa simples~\cite{horowitz}. A única perda de monotonicidade ocorre no extremo de $5{,}0\ \mathrm{V}$, causada pelo retorno a zero do contador sem circuito de saturação em 255.
+
+Em síntese, a comparação entre 500~Hz e 1~Hz evidencia o compromisso central dessa arquitetura: embora apresente excelente precisão estática e construção simples, o tempo de conversão variável e a ausência de \textit{sample and hold} restringem seu uso a sinais lentos. Em implementações físicas, além de limitar ou saturar o topo da escala para evitar \textit{overflow}, variações de temperatura ou tolerância na fonte de corrente, no capacitor e no relógio impactam diretamente o erro de ganho, limitação que motiva o uso de conversores de rampa dupla quando se busca maior estabilidade absoluta~\cite{horowitz,kester}.

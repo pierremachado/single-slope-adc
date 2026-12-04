@@ -5,7 +5,31 @@
 \section{Conclusões}
 
 \begin{frame}{Conclusões}
-  
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \textbf{\textcolor{azul}{Resultados alcançados}}
+      \vspace{0.2em}
+      \begin{itemize}
+        \item Dimensionamento validado ($19{,}54$~mV/LSB e $T_{\max} = 470$~µs)
+        \item Todos os 256 níveis excitados em 1~Hz, sem códigos ausentes
+        \item Erros estáticos $< 0{,}08$~LSB e INL dentro de $\pm 0{,}37$~LSB
+        \item Monotônico em toda a faixa útil (0--4,98~V)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{\textcolor{CorDestaque}{Limitações e melhorias}}
+      \vspace{0.2em}
+      \begin{itemize}
+        \item Sem \textit{sample and hold} $\rightarrow$ adicionar S\&H com disparo periódico
+        \item \textit{Overflow} acima de 4,982~V $\rightarrow$ lógica de saturação em 255
+        \item Relógio assíncrono $\rightarrow$ sincronizar início da rampa ao \textit{clock}
+        \item Deriva de $I$, $C$ e $f_{clk}$ $\rightarrow$ evoluir para rampa dupla
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.6em}
+  \chave{\small Arquitetura simples e muito linear para sinais lentos; maior largura de banda exige \textit{sample and hold} e proteção contra \textit{overflow}.}
 \end{frame}
 
 \begin{frame}[standout]
