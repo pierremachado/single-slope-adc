@@ -1,4 +1,4 @@
-# Conversor Analógico-Digital de Rampa Simples (Single-Slope AD Converter) (8 bits, 0–5 V)
+# Conversor Analógico-Digital de Rampa Simples (Single-Slope A/D Converter) (8 bits, 0–5 V)
 
 Simulação no **LTspice**, extração de dados em **Python** e análise estática/dinâmica em **GNU Octave** de um conversor analógico-digital de **rampa simples (single-slope)** de 8 bits projetado originalmente no Falstad (`I1 = 0,5 mA`, `C1 = 47 nF`, `f_clk = 544,68 kHz`, `Vref = 5 V`).
 
